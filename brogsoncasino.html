@@ -1,0 +1,312 @@
+            flex-wrap: wrap;
+        }
+
+        .footer-link {
+            color: #ffd700;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .footer-link:hover {
+            color: #ffed4e;
+            text-decoration: underline;
+        }
+
+        .age-warning {
+            background: rgba(255, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 0, 0, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .responsible-gaming {
+            background: rgba(75, 204, 163, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(75, 204, 163, 0.5);
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+            }
+
+            .stat-card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="user-info">
+                <span id="userDisplay">Gość</span>
+            </div>
+            <div>
+                <button class="login-btn" id="loginBtn" onclick="openLoginModal()">Zaloguj się</button>
+                <button class="logout-btn" id="logoutBtn" onclick="logout()" style="display: none;">Wyloguj</button>
+            </div>
+        </div>
+
+        <header>
+            <h1>🎰 BrogsonCasino 🎰</h1>
+            <p>Legalne Kasyno Online - 30 Dni Challenge</p>
+        </header>
+
+        <!-- Legal Notice -->
+        <div class="legal-notice">
+            <strong>⚖️ UWAGA PRAWNA:</strong> To jest strona demonstracyjna. Prawdziwe kasyno online wymaga licencji od Ministerstwa Finansów. Gra tylko dla osób pełnoletnich (18+).
+        </div>
+
+        <!-- Age Warning -->
+        <div class="age-warning">
+            <strong>🔞 OSTRZEŻENIE:</strong> Gra tylko dla osób powyżej 18 roku życia. Hazard może uzależniać!
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">💰 Aktualne Saldo</div>
+                <div class="stat-value" id="balance">1000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📊 Saldo Początkowe</div>
+                <div class="stat-value" id="startBalance">1000</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">📈 Zmiana</div>
+                <div class="stat-value" id="change">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">⏰ Dni Pozostało</div>
+                <div class="stat-value" id="daysLeft">30</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">🎮 Gier Rozegranych</div>
+                <div class="stat-value" id="gamesPlayed">0</div>
+            </div>
+        </div>
+
+        <!-- Bonus Section (Only for logged in users) -->
+        <div class="bonus-section" id="bonusSection" style="display: none;">
+            <div class="section-title">🎁 BONUS POWITALNY</div>
+            <div class="bonus-card">
+                <div class="bonus-amount">200 ZŁ</div>
+                <p style="margin-top: 10px;">Bonus bez depozytu za weryfikację!</p>
+            </div>
+            <div class="verification-form" id="verificationForm">
+                <div class="form-group">
+                    <label>📧 Adres E-mail:</label>
+                    <input type="email" id="verifyEmail" placeholder="twoj@email.pl">
+                </div>
+                <div class="form-group">
+                    <label>📱 Numer Telefonu:</label>
+                    <input type="text" id="verifyPhone" placeholder="+48 123 456 789">
+                </div>
+                <button onclick="sendVerificationCode()">Wyślij Kod Weryfikacyjny</button>
+                <div class="message" id="verifyMessage"></div>
+            </div>
+            <div class="verification-form" id="codeForm" style="display: none;">
+                <div class="form-group">
+                    <label>🔑 Kod Weryfikacyjny:</label>
+                    <input type="text" id="verificationCode" placeholder="Wprowadź kod z e-maila" maxlength="6">
+                </div>
+                <button onclick="claimBonus()">Odbierz Bonus 200 ZŁ</button>
+                <div class="message" id="bonusMessage"></div>
+            </div>
+        </div>
+
+        <!-- Payment Section (Only for logged in users) -->
+        <div class="payment-section" id="paymentSection" style="display: none;">
+            <div class="section-title">💳 WPŁAĆ ŚRODKI</div>
+            <div class="payment-methods">
+                <button class="payment-btn" onclick="showBlikPayment()">
+                    📱 BLIK
+                </button>
+                <button class="payment-btn" onclick="showCardPayment()">
+                    💳 Karta
+                </button>
+                <button class="payment-btn" onclick="showBankTransfer()">
+                    🏦 Przelew
+                </button>
+            </div>
+            <div id="paymentForm" style="display: none;">
+                <div class="form-group">
+                    <label id="paymentLabel">Kwota wpłaty (PLN):</label>
+                    <input type="number" id="depositAmount" placeholder="100" min="10">
+                </div>
+                <div id="blikCodeInput" style="display: none;">
+                    <div class="form-group">
+                        <label>Kod BLIK (6 cyfr):</label>
+                        <input type="text" id="blikCode" placeholder="123456" maxlength="6">
+                    </div>
+                </div>
+                <button onclick="processPayment()">Wpłać Środki</button>
+                <div class="message" id="paymentMessage"></div>
+            </div>
+        </div>
+
+        <!-- Games Grid -->
+        <div class="games-grid">
+            <!-- SLOT MACHINE -->
+            <div class="game-card">
+                <div class="game-title">🎰 AUTOMAT</div>
+                <div class="slots">
+                    <div class="slot" id="slot1">🍒</div>
+                    <div class="slot" id="slot2">🍋</div>
+                    <div class="slot" id="slot3">🍊</div>
+                </div>
+                <div class="controls">
+                    <div class="bet-input">
+                        <label>Zakład:</label>
+                        <input type="number" id="slotBet" value="10" min="1">
+                    </div>
+                    <button onclick="spinSlots()">ZAKRĘĆ</button>
+                    <div class="message" id="slotMessage"></div>
+                </div>
+                <div style="margin-top: 15px; font-size: 0.9em; color: #aaa;">
+                    <p>🍒🍒🍒 = x10 | 🍋🍋🍋 = x7 | 🍊🍊🍊 = x5</p>
+                    <p>💎💎💎 = x15 | ⭐⭐⭐ = x12</p>
+                </div>
+            </div>
+
+            <!-- ROULETTE -->
+            <div class="game-card">
+                <div class="game-title">🎡 RULETKA</div>
+                <div class="roulette-wheel" id="rouletteWheel">
+                    <div class="roulette-center" id="rouletteNumber">0</div>
+                </div>
+                <div class="controls">
+                    <div class="bet-input">
+                        <label>Zakład:</label>
+                        <input type="number" id="rouletteBet" value="10" min="1">
+                    </div>
+                    <div class="roulette-buttons">
+                        <button class="bet-btn" onclick="selectRouletteBet('red')">🔴 Czerwone (x2)</button>
+                        <button class="bet-btn" onclick="selectRouletteBet('black')">⚫ Czarne (x2)</button>
+                        <button class="bet-btn" onclick="selectRouletteBet('green')">🟢 Zero (x14)</button>
+                    </div>
+                    <button onclick="spinRoulette()" style="margin-top: 10px;">ZAKRĘĆ RULETKĄ</button>
+                    <div class="message" id="rouletteMessage"></div>
+                </div>
+            </div>
+
+            <!-- DICE GAME -->
+            <div class="game-card">
+                <div class="game-title">🎲 KOŚCI</div>
+                <div class="dice-container">
+                    <div class="dice" id="dice1">🎲</div>
+                    <div class="dice" id="dice2">🎲</div>
+                </div>
+                <div class="controls">
+                    <div class="bet-input">
+                        <label>Zakład:</label>
+                        <input type="number" id="diceBet" value="10" min="1">
+                    </div>
+                    <div class="roulette-buttons">
+                        <button class="bet-btn" onclick="selectDiceBet('high')">Wysoka (8-12) x2</button>
+                        <button class="bet-btn" onclick="selectDiceBet('low')">Niska (2-6) x2</button>
+                        <button class="bet-btn" onclick="selectDiceBet('double')">Dublet x5</button>
+                    </div>
+                    <button onclick="rollDice()" style="margin-top: 10px;">RZUĆ KOŚĆMI</button>
+                    <div class="message" id="diceMessage"></div>
+                </div>
+            </div>
+
+            <!-- COIN FLIP -->
+            <div class="game-card">
+                <div class="game-title">🪙 RZUT MONETĄ</div>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 5em;" id="coin">🪙</div>
+                </div>
+                <div class="controls">
+                    <div class="bet-input">
+                        <label>Zakład:</label>
+                        <input type="number" id="coinBet" value="10" min="1">
+                    </div>
+                    <div class="roulette-buttons">
+                        <button class="bet-btn" onclick="selectCoinBet('heads')">👑 Orzeł (x2)</button>
+                        <button class="bet-btn" onclick="selectCoinBet('tails')">🦅 Reszka (x2)</button>
+                    </div>
+                    <button onclick="flipCoin()" style="margin-top: 10px;">RZUĆ MONETĄ</button>
+                    <div class="message" id="coinMessage"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reset Info -->
+        <div class="reset-info">
+            <strong>⚠️ Uwaga:</strong> Twoje saldo zostanie zresetowane do 1000 żetonów po upływie 30 dni od pierwszej gry!
+        </div>
+
+        <!-- History -->
+        <div class="history">
+            <div class="history-title">📜 Historia Ostatnich Gier</div>
+            <div id="historyList"></div>
+        </div>
+
+        <!-- Responsible Gaming -->
+        <div class="responsible-gaming">
+            <h3>🛡️ Odpowiedzialna Gra</h3>
+            <p>Pamiętaj: Hazard powinien być rozrywką, nie sposobem na zarabianie pieniędzy.</p>
+            <ul style="margin-top: 10px; padding-left: 20px;">
+                <li>Graj tylko za pieniądze, których strata nie wpłynie na Twój budżet</li>
+                <li>Ustal limity czasowe i finansowe</li>
+                <li>Nie graj pod wpływem alkoholu lub emocji</li>
+                <li>Jeśli masz problem z hazardem, skontaktuj się z: <strong>Anonimowi Hazardziści</strong></li>
+            </ul>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p><strong>BrogsonCasino</strong> - Demonstracyjne Kasyno Online</p>
+            <p style="margin-top: 10px; font-size: 0.9em; color: #aaa;">
+                © 2026 BrogsonCasino. Wszystkie prawa zastrzeżone.
+            </p>
+            <div class="footer-links">
+                <a href="#" class="footer-link">Regulamin</a>
+                <a href="#" class="footer-link">Polityka Prywatności</a>
+                <a href="#" class="footer-link">Odpowiedzialna Gra</a>
+                <a href="#" class="footer-link">Kontakt</a>
+                <a href="#" class="footer-link">FAQ</a>
+            </div>
+            <p style="margin-top: 20px; font-size: 0.8em; color: #888;">
+                Strona demonstracyjna. Prawdziwe kasyno online wymaga licencji.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <h2 style="color: #ffd700; margin-bottom: 30px; text-align: center;">Logowanie / Rejestracja</h2>
+            
+            <div class="form-group">
+                <label>📧 E-mail:</label>
+                <input type="email" id="loginEmail" placeholder="twoj@email.pl">
+            </div>
+            <div class="form-group">
+                <label>🔒 Hasło:</label>
+                <input type="password" id="loginPassword" placeholder="Hasło">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="ageConfirm"> Potwierdzam, że mam ukończone 18 lat
+                </label>
+            </div>
+            <button onclick="login()" style="margin-bottom: 10px;">Zaloguj się</button>
+            <button onclick="register()">
